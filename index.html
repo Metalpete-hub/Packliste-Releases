@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Packliste</title>
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Packliste">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css?v=cec61d975312">
+</head>
+<body data-view="lists">
+
+  <!-- Anmeldung -->
+  <div id="login" class="login" hidden>
+    <h1>Packliste</h1>
+    <button id="google-login" class="btn btn-white">Mit Google anmelden</button>
+    <div class="divider"><span>oder mit E-Mail</span></div>
+    <form id="email-login">
+      <input id="login-email" type="email" placeholder="E-Mail" autocomplete="email" required>
+      <input id="login-password" type="password" placeholder="Passwort (mind. 6 Zeichen)" minlength="6" autocomplete="current-password" required>
+      <button class="btn btn-outline" type="submit" id="login-submit">Anmelden</button>
+    </form>
+    <button id="toggle-register" class="btn-link">Neu hier? Konto anlegen</button>
+    <p id="login-error" class="error"></p>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="app" hidden>
+    <aside class="pane pane-lists">
+      <div class="splitter" data-split="lists" title="Ziehen zum Verbreitern, Doppelklick = Standard"></div>
+      <header class="lists-header">
+        <div class="brand"><img src="icon.svg" alt="" class="logo"><h2>Packliste</h2></div>
+        <button id="settings-btn" class="icon-btn" title="Einstellungen">⚙</button>
+      </header>
+      <input id="search" class="search" type="search" placeholder="🔍 Suchen (Name, Nummer)" autocomplete="off">
+      <ul id="lists" class="lists"></ul>
+      <ul id="search-results" class="lists search-results" hidden></ul>
+      <form id="new-list" class="add-bar">
+        <span class="plus">+</span>
+        <input placeholder="Neue Liste" maxlength="100">
+      </form>
+    </aside>
+
+    <main class="pane pane-tasks">
+      <div id="no-list" class="empty">Liste auswählen</div>
+      <div id="tasks-view" hidden>
+        <header class="tasks-header">
+          <button class="icon-btn back" data-back="lists" title="Zurück">←</button>
+          <h1 id="list-title"></h1>
+          <span id="share-count" class="muted"></span>
+          <button id="share-btn" class="icon-btn" title="Teilen">👥</button>
+          <button id="color-btn" class="icon-btn" title="Farbe">🎨</button>
+          <button id="import-btn" class="icon-btn" title="Importieren">📥</button>
+          <button id="rename-list" class="icon-btn" title="Umbenennen">✎</button>
+          <button id="delete-list" class="icon-btn" title="Liste löschen">🗑</button>
+        </header>
+        <div id="tasks" class="tasks"></div>
+        <form id="new-task" class="add-bar">
+          <span class="plus">+</span>
+          <input placeholder="Aufgabe hinzufügen" maxlength="200">
+        </form>
+      </div>
+    </main>
+
+    <section class="pane pane-detail">
+      <div class="splitter" data-split="detail" title="Ziehen zum Verbreitern, Doppelklick = Standard"></div>
+      <div id="detail-view" hidden>
+        <header class="detail-header">
+          <button class="icon-btn back" data-back="tasks" title="Zurück">←</button>
+          <span class="spacer"></span>
+          <button id="delete-task" class="icon-btn" title="Aufgabe löschen">🗑</button>
+          <button class="icon-btn close" data-back="tasks" title="Schließen">✕</button>
+        </header>
+        <div class="detail-title">
+          <button id="detail-check" class="check"></button>
+          <h2 id="detail-title" title="Zum Umbenennen klicken"></h2>
+          <button id="detail-star" class="star"></button>
+        </div>
+        <ul id="steps" class="steps"></ul>
+        <form id="new-step" class="step-add">
+          <span class="plus">+</span>
+          <input placeholder="Schritt hinzufügen" maxlength="200">
+        </form>
+        <textarea id="note" placeholder="Notiz hinzufügen"></textarea>
+        <div id="detail-meta" class="muted small"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Teilen -->
+  <dialog id="share-dialog">
+    <h3>Liste teilen</h3>
+    <ul id="members" class="members"></ul>
+    <form id="share-form">
+      <input id="share-email" type="email" placeholder="E-Mail des Kollegen" required>
+      <button class="btn" type="submit">Hinzufügen</button>
+    </form>
+    <p class="muted small">Er meldet sich mit genau dieser E-Mail an (App oder Web), dann sieht er die Liste.</p>
+    <button id="share-copy" class="btn btn-outline">Einladungstext kopieren</button>
+    <button id="share-close" class="btn-link">Fertig</button>
+  </dialog>
+
+  <!-- Farbe -->
+  <dialog id="color-dialog">
+    <h3>Farbe der Liste</h3>
+    <div id="palette" class="palette"></div>
+    <button id="color-close" class="btn-link">Abbrechen</button>
+  </dialog>
+
+  <!-- Einstellungen -->
+  <dialog id="settings-dialog">
+    <h3>Einstellungen</h3>
+    <div class="account">
+      <div><b>Konto</b><br><span id="user-email" class="muted small"></span></div>
+      <button id="logout" class="btn btn-outline">Abmelden</button>
+    </div>
+    <label class="setting"><input type="checkbox" id="set-urgent">
+      <span><b>Aufgaben markieren</b><br><span class="muted small">Offene Aufgaben mit einem dieser Wörter bekommen die Farbe. Die oberste passende Zeile gewinnt.</span></span></label>
+    <div id="rules" class="rules"></div>
+    <button id="add-rule" class="btn-link add-rule">+ Wort hinzufügen</button>
+    <label class="setting"><input type="checkbox" id="set-sound">
+      <span><b>Ton beim Erledigen</b><br><span class="muted small">Kurzes „Bing“, wenn du eine Aufgabe abhakst.</span></span></label>
+    <label class="setting"><input type="checkbox" id="set-order">
+      <span><b>Eigene Reihenfolge</b><br><span class="muted small">Aufgaben am Griff ≡ nach oben oder unten ziehen. Aus = neueste oben.</span></span></label>
+    <p class="muted small">Gilt nur auf diesem Gerät.</p>
+    <button id="settings-close" class="btn-link">Fertig</button>
+  </dialog>
+
+  <!-- Import -->
+  <dialog id="import-dialog">
+    <h3>Aufgaben importieren</h3>
+    <p class="muted small">Eine Aufgabe pro Zeile. <b>*</b> davor = Stern, <b>x</b> davor = erledigt,
+      Zeile „Erledigt“ = alles darunter erledigt, eingerückt = Schritt.</p>
+    <textarea id="import-text" rows="12" placeholder="Text einfügen"></textarea>
+    <p id="import-count" class="muted small"></p>
+    <button id="import-go" class="btn">Importieren</button>
+    <button id="import-close" class="btn-link">Abbrechen</button>
+  </dialog>
+
+  <button id="update-banner" class="update-banner" hidden>Neue Version da – tippen zum Neuladen</button>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="app.js?v=cec61d975312"></script>
+</body>
+</html>
